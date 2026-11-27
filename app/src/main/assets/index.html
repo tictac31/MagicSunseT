@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Lueur</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root {
+    --bg: #0B0F1A;
+    --card: #151C2C;
+    --border: rgba(255,255,255,0.08);
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --accent: #FF7E5F;
+    --gold: #FBBF24;
+    --blue: #60A5FA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  header { padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+  .brand { font-size: 20px; font-weight: 700; background: linear-gradient(90deg, #FF7E5F, #FEB47B); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .gps-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; }
+  main { flex: 1; overflow-y: auto; padding: 16px; padding-bottom: 80px; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .hero { background: linear-gradient(135deg, #1E1B3A, #2D1B2E, #4A2535); border-radius: 20px; padding: 20px; border: 1px solid var(--border); margin-bottom: 16px; }
+  .hero-top { display: flex; justify-content: space-between; align-items: center; }
+  .score { font-size: 48px; font-weight: 800; color: #FEB47B; line-height: 1; }
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; background: rgba(255,126,95,0.2); color: #FEB47B; margin-top: 6px; }
+  .toggle-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .toggle-btn { flex: 1; padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-weight: 600; cursor: pointer; }
+  .toggle-btn.active { background: var(--accent); color: #0B0F1A; border-color: var(--accent); }
+  .card { background: var(--card); border-radius: 16px; padding: 16px; border: 1px solid var(--border); margin-bottom: 14px; }
+  .card h3 { font-size: 14px; color: var(--muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .time-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .time-row:last-child { border-bottom: none; }
+  .day-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .day-row:last-child { border-bottom: none; }
+  .bar-bg { width: 90px; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #FF7E5F, #FEB47B); }
+  #map { width: 100%; height: 68vh; border-radius: 16px; border: 1px solid var(--border); }
+  .slider-wrap { margin: 14px 0; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .btn-primary { width: 100%; padding: 12px; border-radius: 12px; border: none; background: linear-gradient(90deg, #FF7E5F, #FEB47B); color: #0B0F1A; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 10px; }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0E1322; border-top: 1px solid var(--border); display: flex; padding: 10px 0; }
+  .nav-item { flex: 1; text-align: center; color: var(--muted); font-size: 12px; cursor: pointer; }
+  .nav-item.active { color: var(--accent); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">Lueur</div>
+  <button class="gps-btn" onclick="locateUser()">📍 Ma position</button>
+</header>
+
+<main>
+  <!-- TAB 1: PREVISIONS -->
+  <div id="tab-forecast" class="tab-content active">
+    <div class="toggle-row">
+      <button id="btn-sunset" class="toggle-btn active" onclick="setMode('sunset')">Coucher</button>
+      <button id="btn-sunrise" class="toggle-btn" onclick="setMode('sunrise')">Lever</button>
+    </div>
+
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <div id="loc-label" style="font-size:13px;color:#CBD5E1;margin-bottom:4px;">Paris, France</div>
+          <div id="hero-score" class="score">--%</div>
+          <div id="hero-badge" class="badge">Chargement...</div>
+        </div>
+        <div style="text-align:right;">
+          <div id="hero-event-label" style="font-size:12px;color:#CBD5E1;">Coucher</div>
+          <div id="hero-time" style="font-size:26px;font-weight:700;">--:--</div>
+          <div id="hero-az" style="font-size:12px;color:#FEB47B;margin-top:4px;">Azimut --°</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Heures Photo (Aujourd'hui)</h3>
+      <div class="time-row"><span style="color:var(--gold)">✨ Heure dorée</span><strong id="t-golden">--:--</strong></div>
+      <div class="time-row"><span style="color:var(--accent)">🌅 Événement solaire</span><strong id="t-sun">--:--</strong></div>
+      <div class="time-row"><span style="color:var(--blue)">🌌 Heure bleue</span><strong id="t-blue">--:--</strong></div>
+      <div class="time-row"><span style="color:var(--muted)">☁️ Nuages (Bas / Moy / Haut)</span><strong id="t-clouds">-- / -- / --</strong></div>
+    </div>
+
+    <div class="card">
+      <h3>Prévisions sur 5 jours</h3>
+      <div id="days-list">Chargement des données météo...</div>
+    </div>
+  </div>
+
+  <!-- TAB 2: CARTE -->
+  <div id="tab-map" class="tab-content">
+    <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">
+      Touchez la carte pour évaluer un autre spot photo et visualiser la direction du soleil (ligne orange).
+    </div>
+    <div id="map"></div>
+  </div>
+
+  <!-- TAB 3: ALERTES -->
+  <div id="tab-alerts" class="tab-content">
+    <div class="card">
+      <h3>Alertes automatiques Android</h3>
+      <p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:12px;">
+        Lueur vérifie automatiquement la météo en arrière-plan toutes les 6 heures et vous envoie une notification si le ciel dépasse votre seuil.
+      </p>
+      <div class="slider-wrap">
+        <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px;">
+          <span>Seuil minimum</span>
+          <strong id="thresh-val" style="color:var(--accent)">70%</strong>
+        </div>
+        <input type="range" id="thresh-slider" min="40" max="95" value="70" oninput="updateThreshold(this.value)" />
+      </div>
+      <button class="btn-primary" onclick="triggerTestNotif()">Tester une notification Android</button>
+    </div>
+  </div>
+</main>
+
+<nav>
+  <div class="nav-item active" onclick="switchTab('forecast', this)">☀️ Prévisions</div>
+  <div class="nav-item" onclick="switchTab('map', this)">🗺️ Carte</div>
+  <div class="nav-item" onclick="switchTab('alerts', this)">🔔 Alertes</div>
+</nav>
+
+<script>
+  let lat = 48.8566, lon = 2.3522, mode = 'sunset', threshold = 70;
+  let weatherData = null, map = null, marker = null, azLine = null;
+
+  function switchTab(id, el) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    el.classList.add('active');
+    if (id === 'map') initMap();
+  }
+
+  function setMode(m) {
+    mode = m;
+    document.getElementById('btn-sunset').classList.toggle('active', m === 'sunset');
+    document.getElementById('btn-sunrise').classList.toggle('active', m === 'sunrise');
+    render();
+  }
+
+  function computeScore(low, mid, high) {
+    const canvas = Math.min(65, high * 0.55 + mid * 0.45);
+    const penalty = low * 0.65;
+    return Math.max(5, Math.min(98, Math.round(35 + canvas - penalty)));
+  }
+
+  function scoreLabel(s) {
+    if (s >= 80) return 'Exceptionnel 🔥';
+    if (s >= 65) return 'Très beau ✨';
+    if (s >= 45) return 'Correct 🌤️';
+    return 'Faible ☁️';
+  }
+
+  function addMins(isoStr, mins) {
+    const d = new Date(isoStr);
+    d.setMinutes(d.getMinutes() + mins);
+    return d.toTimeString().slice(0, 5);
+  }
+
+  async function fetchForecast() {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=sunrise,sunset&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high&timezone=auto&forecast_days=5`;
+    try {
+      const res = await fetch(url);
+      weatherData = await res.json();
+      syncAndroid();
+      render();
+    } catch (e) {
+      document.getElementById('days-list').innerText = "Erreur réseau (vérifiez votre connexion).";
+    }
+  }
+
+  function render() {
+    if (!weatherData) return;
+    const isSunset = mode === 'sunset';
+    const eventTimeStr = isSunset ? weatherData.daily.sunset[0] : weatherData.daily.sunrise[0];
+    const hourIdx = parseInt(eventTimeStr.slice(11, 13), 10);
+    const low = weatherData.hourly.cloud_cover_low[hourIdx] || 0;
+    const mid = weatherData.hourly.cloud_cover_mid[hourIdx] || 0;
+    const high = weatherData.hourly.cloud_cover_high[hourIdx] || 0;
+    const score = computeScore(low, mid, high);
+
+    document.getElementById('loc-label').innerText = `${lat.toFixed(3)}°N, ${lon.toFixed(3)}°E`;
+    document.getElementById('hero-score').innerText = score + '%';
+    document.getElementById('hero-badge').innerText = scoreLabel(score);
+    document.getElementById('hero-event-label').innerText = isSunset ? 'Coucher' : 'Lever';
+    document.getElementById('hero-time').innerText = eventTimeStr.slice(11, 16);
+    const az = isSunset ? 255 : 105;
+    document.getElementById('hero-az').innerText = `Azimut ~${az}°`;
+
+    document.getElementById('t-sun').innerText = eventTimeStr.slice(11, 16);
+    document.getElementById('t-golden').innerText = isSunset
+      ? `${addMins(eventTimeStr, -45)} - ${eventTimeStr.slice(11, 16)}`
+      : `${eventTimeStr.slice(11, 16)} - ${addMins(eventTimeStr, 45)}`;
+    document.getElementById('t-blue').innerText = isSunset
+      ? `${eventTimeStr.slice(11, 16)} - ${addMins(eventTimeStr, 30)}`
+      : `${addMins(eventTimeStr, -30)} - ${eventTimeStr.slice(11, 16)}`;
+    document.getElementById('t-clouds').innerText = `${low}% / ${mid}% / ${high}%`;
+
+    const daysHtml = weatherData.daily.time.map((day, i) => {
+      const ev = isSunset ? weatherData.daily.sunset[i] : weatherData.daily.sunrise[i];
+      const h = i * 24 + parseInt(ev.slice(11, 13), 10);
+      const s = computeScore(
+        weatherData.hourly.cloud_cover_low[h] || 0,
+        weatherData.hourly.cloud_cover_mid[h] || 0,
+        weatherData.hourly.cloud_cover_high[h] || 0
+      );
+      const dName = new Date(day).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
+      return `<div class="day-row">
+        <span style="width:75px;text-transform:capitalize;">${dName}</span>
+        <span style="color:var(--muted);font-size:13px;">${ev.slice(11, 16)}</span>
+        <div class="bar-bg"><div class="bar-fill" style="width:${s}%"></div></div>
+        <strong style="width:40px;text-align:right;color:#FEB47B;">${s}%</strong>
+      </div>`;
+    }).join('');
+    document.getElementById('days-list').innerHTML = daysHtml;
+    if (map) updateMapVisuals();
+  }
+
+  function initMap() {
+    if (!map) {
+      map = L.map('map').setView([lat, lon], 11);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OSM' }).addTo(map);
+      map.on('click', e => {
+        lat = e.latlng.lat;
+        lon = e.latlng.lng;
+        fetchForecast();
+      });
+    }
+    setTimeout(() => { map.invalidateSize(); updateMapVisuals(); }, 150);
+  }
+
+  function updateMapVisuals() {
+    if (!map) return;
+    if (marker) map.removeLayer(marker);
+    if (azLine) map.removeLayer(azLine);
+    marker = L.marker([lat, lon]).addTo(map);
+    const azRad = (mode === 'sunset' ? 255 : 105) * Math.PI / 180;
+    const endLat = lat + 0.08 * Math.cos(azRad);
+    const endLon = lon + 0.12 * Math.sin(azRad);
+    azLine = L.polyline([[lat, lon], [endLat, endLon]], { color: '#FF7E5F', weight: 4, dashArray: '6,6' }).addTo(map);
+    map.panTo([lat, lon]);
+  }
+
+  function locateUser() {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(pos => {
+        lat = pos.coords.latitude;
+        lon = pos.coords.longitude;
+        fetchForecast();
+      });
+    }
+  }
+
+  function updateThreshold(val) {
+    threshold = parseInt(val, 10);
+    document.getElementById('thresh-val').innerText = threshold + '%';
+    syncAndroid();
+  }
+
+  function syncAndroid() {
+    if (window.AndroidLueur) {
+      window.AndroidLueur.saveSettings(lat, lon, threshold, true);
+    }
+  }
+
+  function triggerTestNotif() {
+    if (window.AndroidLueur) {
+      window.AndroidLueur.sendTestNotification("Lueur — Ciel exceptionnel (88%)", "Coucher de soleil flamboyant prévu ce soir. Préparez votre boîtier !");
+    } else {
+      alert("Notification simulée : Ciel exceptionnel (88%) !");
+    }
+  }
+
+  fetchForecast();
+</script>
+</body>
+</html>
