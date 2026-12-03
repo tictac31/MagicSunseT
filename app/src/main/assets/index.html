@@ -209,7 +209,7 @@
     const key = document.getElementById('api-key-input').value.trim();
     localStorage.setItem('sunsethue_key', key);
     document.getElementById('api-status').innerText = key
-      ? "Clé enregistrée et synchronisée avec les alertes !"
+      ? "Clé enregistrée, connexion à Sunsethue..."
       : "Aucune clé enregistrée (mode Open-Meteo).";
     syncAndroid();
     fetchForecast();
@@ -271,26 +271,46 @@
   }
 
   async function fetchForecast() {
-    const apiKey = localStorage.getItem('sunsethue_key') || '';
+    const apiKey = (localStorage.getItem('sunsethue_key') || '').trim();
     document.getElementById('api-banner').style.display = apiKey ? 'none' : 'flex';
     sunsethueData = null;
 
     if (apiKey) {
       try {
-        const res = await fetch(`https://api.sunsethue.com/forecast?latitude=${lat}&longitude=${lon}`, {
-          headers: { 'x-api-key': apiKey }
-        });
-        if (res.ok) {
-          const json = await res.json();
-          if (json && json.data && json.data.length > 0) {
-            sunsethueData = json.data;
-            document.getElementById('api-status').innerText = "Connecté à Sunsethue ✅";
+        if (window.AndroidLueur && window.AndroidLueur.fetchSunsethue) {
+          const raw = window.AndroidLueur.fetchSunsethue(lat, lon, apiKey);
+          if (!raw) {
+            document.getElementById('api-status').innerText = "Aucune réponse de Sunsethue. Mode Open-Meteo actif.";
+          } else if (raw.startsWith('ERROR_HTTP:')) {
+            const parts = raw.split(':');
+            document.getElementById('api-status').innerText = "Clé ou requête refusée par Sunsethue (code " + (parts[1] || '?') + "). Mode Open-Meteo actif.";
+          } else if (raw.startsWith('ERROR_NET:')) {
+            document.getElementById('api-status').innerText = "Erreur réseau Sunsethue (" + raw.replace('ERROR_NET:', '') + "). Mode Open-Meteo actif.";
+          } else {
+            const json = JSON.parse(raw);
+            if (json && json.data && json.data.length > 0) {
+              sunsethueData = json.data;
+              document.getElementById('api-status').innerText = "Connecté à Sunsethue ✅ (alertes synchronisées)";
+            } else {
+              document.getElementById('api-status').innerText = "Réponse Sunsethue vide. Mode Open-Meteo actif.";
+            }
           }
         } else {
-          document.getElementById('api-status').innerText = "Clé refusée par Sunsethue (code " + res.status + "). Mode Open-Meteo actif.";
+          const res = await fetch(`https://api.sunsethue.com/forecast?latitude=${lat}&longitude=${lon}`, {
+            headers: { 'x-api-key': apiKey }
+          });
+          if (res.ok) {
+            const json = await res.json();
+            if (json && json.data && json.data.length > 0) {
+              sunsethueData = json.data;
+              document.getElementById('api-status').innerText = "Connecté à Sunsethue ✅";
+            }
+          } else {
+            document.getElementById('api-status').innerText = "Clé refusée par Sunsethue (code " + res.status + "). Mode Open-Meteo actif.";
+          }
         }
       } catch (e) {
-        document.getElementById('api-status').innerText = "Impossible de joindre Sunsethue. Mode Open-Meteo actif.";
+        document.getElementById('api-status').innerText = "Impossible de joindre Sunsethue (" + (e.message || e) + "). Mode Open-Meteo actif.";
       }
     }
 
@@ -305,7 +325,7 @@
   }
 
   function fillSunsethueCard(prefix, item, defaultAz) {
-    if (!item) return;
+    if (!item) return defaultAz;
     const score = Math.round((item.quality || 0) * 100);
     const az = Math.round(item.direction || defaultAz);
     document.getElementById(prefix + '-time').innerText = formatTime(item.time);
@@ -373,7 +393,6 @@
     sunriseAzimuth = 105;
     sunsetAzimuth = 255;
 
-    // Lever aujourd'hui
     const srStr = openMeteoData.daily.sunrise[0];
     const srH = parseInt(srStr.slice(11, 13), 10);
     const srLow = openMeteoData.hourly.cloud_cover_low[srH] || 0;
@@ -390,7 +409,6 @@
     document.getElementById('sr-golden').innerText = `${srStr.slice(11, 16)}-${addMins(srStr, 45)}`;
     document.getElementById('sr-clouds').innerText = `${Math.round((srLow + srMid + srHigh) / 3)}%`;
 
-    // Coucher aujourd'hui
     const ssStr = openMeteoData.daily.sunset[0];
     const ssH = parseInt(ssStr.slice(11, 13), 10);
     const ssLow = openMeteoData.hourly.cloud_cover_low[ssH] || 0;
@@ -496,7 +514,7 @@
   }
 
   function syncAndroid() {
-    const apiKey = localStorage.getItem('sunsethue_key') || '';
+    const apiKey = (localStorage.getItem('sunsethue_key') || '').trim();
     if (window.AndroidLueur) {
       window.AndroidLueur.saveSettings(lat, lon, threshold, true);
       if (window.AndroidLueur.saveApiKey) {
