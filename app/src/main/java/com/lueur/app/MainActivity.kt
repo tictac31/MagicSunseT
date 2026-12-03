@@ -123,6 +123,14 @@ class MainActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
+        fun saveApiKey(apiKey: String) {
+            val prefs = context.getSharedPreferences("lueur_prefs", Context.MODE_PRIVATE)
+            prefs.edit()
+                .putString("sunsethue_key", apiKey)
+                .apply()
+        }
+
+        @JavascriptInterface
         fun sendTestNotification(title: String, message: String) {
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
