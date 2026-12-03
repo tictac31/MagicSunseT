@@ -26,23 +26,29 @@
   .tab-content { display: none; }
   .tab-content.active { display: block; }
   .api-banner { background: rgba(255,126,95,0.12); border: 1px solid rgba(255,126,95,0.35); border-radius: 14px; padding: 10px 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #FEB47B; cursor: pointer; }
-  .hero { background: linear-gradient(135deg, #1E1B3A, #2D1B2E, #4A2535); border-radius: 20px; padding: 20px; border: 1px solid var(--border); margin-bottom: 16px; }
-  .hero-top { display: flex; justify-content: space-between; align-items: center; }
-  .score { font-size: 48px; font-weight: 800; color: #FEB47B; line-height: 1; }
-  .badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; background: rgba(255,126,95,0.2); color: #FEB47B; margin-top: 6px; }
-  .source-tag { font-size: 11px; color: #94A3B8; margin-top: 6px; }
-  .toggle-row { display: flex; gap: 8px; margin-bottom: 14px; }
-  .toggle-btn { flex: 1; padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-weight: 600; cursor: pointer; }
-  .toggle-btn.active { background: var(--accent); color: #0B0F1A; border-color: var(--accent); }
+  .meta-bar { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 12px; padding: 0 2px; }
+  .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .hero-card { background: linear-gradient(145deg, #1E1B3A, #2D1B2E, #3E2130); border-radius: 18px; padding: 14px; border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; }
+  .hero-card.sunrise-card { background: linear-gradient(145deg, #162238, #242442, #3A2A3B); }
+  .hero-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #CBD5E1; margin-bottom: 6px; }
+  .hero-day { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .score { font-size: 36px; font-weight: 800; color: #FEB47B; line-height: 1.05; }
+  .sunrise-card .score { color: var(--gold); }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; background: rgba(255,126,95,0.2); color: #FEB47B; margin-top: 6px; width: fit-content; }
+  .sunrise-card .badge { background: rgba(251,191,36,0.18); color: var(--gold); }
+  .hero-details { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 11px; color: #CBD5E1; display: flex; flex-direction: column; gap: 5px; }
+  .detail-line { display: flex; justify-content: space-between; }
   .card { background: var(--card); border-radius: 16px; padding: 16px; border: 1px solid var(--border); margin-bottom: 14px; }
-  .card h3 { font-size: 14px; color: var(--muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
-  .time-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
-  .time-row:last-child { border-bottom: none; }
-  .day-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .card h3 { font-size: 13px; color: var(--muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .day-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
   .day-row:last-child { border-bottom: none; }
-  .bar-bg { width: 90px; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; }
-  .bar-fill { height: 100%; background: linear-gradient(90deg, #FF7E5F, #FEB47B); }
-  #map { width: 100%; height: 68vh; border-radius: 16px; border: 1px solid var(--border); }
+  .day-name { width: 68px; text-transform: capitalize; font-weight: 600; }
+  .day-slot { display: flex; align-items: center; gap: 6px; }
+  .pill-score { font-weight: 700; padding: 2px 7px; border-radius: 8px; font-size: 12px; }
+  .pill-sunrise { background: rgba(251,191,36,0.15); color: var(--gold); }
+  .pill-sunset { background: rgba(255,126,95,0.18); color: #FEB47B; }
+  .map-legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  #map { width: 100%; height: 66vh; border-radius: 16px; border: 1px solid var(--border); }
   .slider-wrap { margin: 14px 0; }
   input[type=range] { width: 100%; accent-color: var(--accent); }
   input[type=text] { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border); background: #0B0F1A; color: var(--text); font-size: 14px; margin-bottom: 10px; }
@@ -69,45 +75,67 @@
       <strong>Configurer →</strong>
     </div>
 
-    <div class="toggle-row">
-      <button id="btn-sunset" class="toggle-btn active" onclick="setMode('sunset')">Coucher</button>
-      <button id="btn-sunrise" class="toggle-btn" onclick="setMode('sunrise')">Lever</button>
+    <div class="meta-bar">
+      <span id="loc-label">Chargement...</span>
+      <span id="source-tag">Source : --</span>
     </div>
 
-    <div class="hero">
-      <div class="hero-top">
+    <!-- PROCHAINS LEVER & COUCHER COTE A COTE -->
+    <div class="dual-grid">
+      <!-- CARTE LEVER -->
+      <div class="hero-card sunrise-card">
         <div>
-          <div id="loc-label" style="font-size:13px;color:#CBD5E1;margin-bottom:4px;">Chargement...</div>
-          <div id="hero-score" class="score">--%</div>
-          <div id="hero-badge" class="badge">Chargement...</div>
-          <div id="source-tag" class="source-tag">Source : --</div>
+          <div class="hero-header">
+            <span>🌅 Lever</span>
+            <strong id="sr-time" style="font-size:15px;color:#F8FAFC;">--:--</strong>
+          </div>
+          <div id="sr-day" class="hero-day">--</div>
+          <div id="sr-score" class="score">--%</div>
+          <div id="sr-badge" class="badge">--</div>
         </div>
-        <div style="text-align:right;">
-          <div id="hero-event-label" style="font-size:12px;color:#CBD5E1;">Coucher</div>
-          <div id="hero-time" style="font-size:26px;font-weight:700;">--:--</div>
-          <div id="hero-az" style="font-size:12px;color:#FEB47B;margin-top:4px;">Azimut --°</div>
+        <div class="hero-details">
+          <div class="detail-line"><span style="color:var(--blue)">🌌 Bleue</span><strong id="sr-blue">--:--</strong></div>
+          <div class="detail-line"><span style="color:var(--gold)">✨ Dorée</span><strong id="sr-golden">--:--</strong></div>
+          <div class="detail-line"><span>🧭 Azimut</span><strong id="sr-az">--°</strong></div>
+          <div class="detail-line"><span>☁️ Nuages</span><strong id="sr-clouds">--</strong></div>
+        </div>
+      </div>
+
+      <!-- CARTE COUCHER -->
+      <div class="hero-card">
+        <div>
+          <div class="hero-header">
+            <span>🌇 Coucher</span>
+            <strong id="ss-time" style="font-size:15px;color:#F8FAFC;">--:--</strong>
+          </div>
+          <div id="ss-day" class="hero-day">--</div>
+          <div id="ss-score" class="score">--%</div>
+          <div id="ss-badge" class="badge">--</div>
+        </div>
+        <div class="hero-details">
+          <div class="detail-line"><span style="color:var(--gold)">✨ Dorée</span><strong id="ss-golden">--:--</strong></div>
+          <div class="detail-line"><span style="color:var(--blue)">🌌 Bleue</span><strong id="ss-blue">--:--</strong></div>
+          <div class="detail-line"><span>🧭 Azimut</span><strong id="ss-az">--°</strong></div>
+          <div class="detail-line"><span>☁️ Nuages</span><strong id="ss-clouds">--</strong></div>
         </div>
       </div>
     </div>
 
+    <!-- TABLEAU MULTI-JOURS UNIFIE -->
     <div class="card">
-      <h3>Heures Photo (Aujourd'hui)</h3>
-      <div class="time-row"><span style="color:var(--gold)">✨ Heure dorée</span><strong id="t-golden">--:--</strong></div>
-      <div class="time-row"><span style="color:var(--accent)">🌅 Événement solaire</span><strong id="t-sun">--:--</strong></div>
-      <div class="time-row"><span style="color:var(--blue)">🌌 Heure bleue</span><strong id="t-blue">--:--</strong></div>
-      <div class="time-row"><span style="color:var(--muted)">☁️ Couverture nuageuse</span><strong id="t-clouds">--</strong></div>
-    </div>
-
-    <div class="card">
-      <h3>Prévisions à venir</h3>
+      <h3>Prévisions à venir (Lever & Coucher)</h3>
       <div id="days-list">Chargement des données...</div>
     </div>
   </div>
 
   <!-- TAB 2: CARTE -->
   <div id="tab-map" class="tab-content">
-    <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">
-      Touchez la carte pour évaluer un autre spot photo et visualiser la direction du soleil (ligne orange).
+    <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">
+      Touchez la carte pour évaluer un spot photo.
+    </div>
+    <div class="map-legend">
+      <span><strong style="color:var(--gold)">---</strong> Lever (<span id="map-sr-az">--°</span>)</span>
+      <span><strong style="color:var(--accent)">---</strong> Coucher (<span id="map-ss-az">--°</span>)</span>
     </div>
     <div id="map"></div>
   </div>
@@ -161,10 +189,11 @@
 </nav>
 
 <script>
-  let lat = 48.8566, lon = 2.3522, mode = 'sunset';
+  let lat = 48.8566, lon = 2.3522;
   let threshold = parseInt(localStorage.getItem('lueur_threshold') || '70', 10);
   let sunsethueData = null, openMeteoData = null;
-  let map = null, marker = null, azLine = null, currentAzimuth = 255;
+  let map = null, marker = null, srLine = null, ssLine = null;
+  let sunriseAzimuth = 105, sunsetAzimuth = 255;
 
   document.getElementById('thresh-slider').value = threshold;
   document.getElementById('thresh-val').innerText = threshold + '%';
@@ -180,8 +209,9 @@
     const key = document.getElementById('api-key-input').value.trim();
     localStorage.setItem('sunsethue_key', key);
     document.getElementById('api-status').innerText = key
-      ? "Clé enregistrée ! Connexion à Sunsethue..."
+      ? "Clé enregistrée et synchronisée avec les alertes !"
       : "Aucune clé enregistrée (mode Open-Meteo).";
+    syncAndroid();
     fetchForecast();
   }
 
@@ -189,6 +219,7 @@
     localStorage.removeItem('sunsethue_key');
     document.getElementById('api-key-input').value = '';
     document.getElementById('api-status').innerText = "Clé supprimée. Mode Open-Meteo actif.";
+    syncAndroid();
     fetchForecast();
   }
 
@@ -198,13 +229,6 @@
     document.getElementById('tab-' + id).classList.add('active');
     el.classList.add('active');
     if (id === 'map') initMap();
-  }
-
-  function setMode(m) {
-    mode = m;
-    document.getElementById('btn-sunset').classList.toggle('active', m === 'sunset');
-    document.getElementById('btn-sunrise').classList.toggle('active', m === 'sunrise');
-    render();
   }
 
   function computeScore(low, mid, high) {
@@ -225,6 +249,19 @@
     const d = new Date(isoStr);
     if (isNaN(d)) return isoStr.slice(11, 16);
     return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function formatDayTag(isoStr) {
+    if (!isoStr) return '';
+    const d = new Date(isoStr);
+    if (isNaN(d)) return '';
+    const now = new Date();
+    const tom = new Date();
+    tom.setDate(now.getDate() + 1);
+    const dLoc = d.toLocaleDateString('fr-FR');
+    if (dLoc === now.toLocaleDateString('fr-FR')) return "Aujourd'hui";
+    if (dLoc === tom.toLocaleDateString('fr-FR')) return "Demain";
+    return d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
   }
 
   function addMins(isoStr, mins) {
@@ -267,94 +304,142 @@
     render();
   }
 
+  function fillSunsethueCard(prefix, item, defaultAz) {
+    if (!item) return;
+    const score = Math.round((item.quality || 0) * 100);
+    const az = Math.round(item.direction || defaultAz);
+    document.getElementById(prefix + '-time').innerText = formatTime(item.time);
+    document.getElementById(prefix + '-day').innerText = formatDayTag(item.time);
+    document.getElementById(prefix + '-score').innerText = score + '%';
+    document.getElementById(prefix + '-badge').innerText = item.quality_text || scoreLabel(score);
+    document.getElementById(prefix + '-az').innerText = az + '°';
+    document.getElementById(prefix + '-golden').innerText = item.magics && item.magics.golden_hour
+      ? `${formatTime(item.magics.golden_hour[0])}-${formatTime(item.magics.golden_hour[1])}`
+      : '--:--';
+    document.getElementById(prefix + '-blue').innerText = item.magics && item.magics.blue_hour
+      ? `${formatTime(item.magics.blue_hour[0])}-${formatTime(item.magics.blue_hour[1])}`
+      : '--:--';
+    document.getElementById(prefix + '-clouds').innerText = item.cloud_cover != null
+      ? Math.round(item.cloud_cover * 100) + '%'
+      : '--';
+    return az;
+  }
+
   function render() {
     document.getElementById('loc-label').innerText = `${lat.toFixed(3)}°N, ${lon.toFixed(3)}°E`;
-    const isSunset = mode === 'sunset';
 
     if (sunsethueData) {
-      const filtered = sunsethueData.filter(item => item.type === mode);
-      if (filtered.length > 0) {
-        const today = filtered[0];
-        const score = Math.round((today.quality || 0) * 100);
-        currentAzimuth = Math.round(today.direction || (isSunset ? 255 : 105));
+      const sunrises = sunsethueData.filter(item => item.type === 'sunrise');
+      const sunsets = sunsethueData.filter(item => item.type === 'sunset');
 
-        document.getElementById('hero-score').innerText = score + '%';
-        document.getElementById('hero-badge').innerText = today.quality_text || scoreLabel(score);
-        document.getElementById('source-tag').innerText = 'Source : Sunsethue API ✨';
-        document.getElementById('hero-event-label').innerText = isSunset ? 'Coucher' : 'Lever';
-        document.getElementById('hero-time').innerText = formatTime(today.time);
-        document.getElementById('hero-az').innerText = `Azimut ${currentAzimuth}°`;
+      if (sunrises.length > 0 || sunsets.length > 0) {
+        document.getElementById('source-tag').innerText = 'Source : Sunsethue ✨';
+        if (sunrises[0]) sunriseAzimuth = fillSunsethueCard('sr', sunrises[0], 105);
+        if (sunsets[0]) sunsetAzimuth = fillSunsethueCard('ss', sunsets[0], 255);
 
-        document.getElementById('t-sun').innerText = formatTime(today.time);
-        document.getElementById('t-golden').innerText = today.magics && today.magics.golden_hour
-          ? `${formatTime(today.magics.golden_hour[0])} - ${formatTime(today.magics.golden_hour[1])}`
-          : '--:--';
-        document.getElementById('t-blue').innerText = today.magics && today.magics.blue_hour
-          ? `${formatTime(today.magics.blue_hour[0])} - ${formatTime(today.magics.blue_hour[1])}`
-          : '--:--';
-        document.getElementById('t-clouds').innerText = today.cloud_cover != null
-          ? `${Math.round(today.cloud_cover * 100)}%`
-          : '--';
+        const byDate = {};
+        sunsethueData.forEach(item => {
+          const dObj = new Date(item.time);
+          const key = isNaN(dObj) ? item.time.slice(0, 10) : dObj.toLocaleDateString('fr-CA');
+          if (!byDate[key]) byDate[key] = { dateObj: dObj, sunrise: null, sunset: null };
+          byDate[key][item.type] = item;
+        });
 
-        const daysHtml = filtered.map(item => {
-          const s = Math.round((item.quality || 0) * 100);
-          const dName = new Date(item.time).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
+        const daysHtml = Object.keys(byDate).sort().map(key => {
+          const entry = byDate[key];
+          const dName = entry.dateObj.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
+          const srHtml = entry.sunrise
+            ? `<div class="day-slot"><span style="color:var(--muted);font-size:12px;">🌅 ${formatTime(entry.sunrise.time)}</span><span class="pill-score pill-sunrise">${Math.round((entry.sunrise.quality || 0) * 100)}%</span></div>`
+            : `<div class="day-slot"><span style="color:var(--muted);font-size:12px;">🌅 --:--</span></div>`;
+          const ssHtml = entry.sunset
+            ? `<div class="day-slot"><span style="color:var(--muted);font-size:12px;">🌇 ${formatTime(entry.sunset.time)}</span><span class="pill-score pill-sunset">${Math.round((entry.sunset.quality || 0) * 100)}%</span></div>`
+            : `<div class="day-slot"><span style="color:var(--muted);font-size:12px;">🌇 --:--</span></div>`;
           return `<div class="day-row">
-            <span style="width:75px;text-transform:capitalize;">${dName}</span>
-            <span style="color:var(--muted);font-size:13px;">${formatTime(item.time)}</span>
-            <div class="bar-bg"><div class="bar-fill" style="width:${s}%"></div></div>
-            <strong style="width:40px;text-align:right;color:#FEB47B;">${s}%</strong>
+            <span class="day-name">${dName}</span>
+            ${srHtml}
+            ${ssHtml}
           </div>`;
         }).join('');
+
         document.getElementById('days-list').innerHTML = daysHtml;
+        updateMapLabels();
         if (map) updateMapVisuals();
         return;
       }
     }
 
     if (!openMeteoData) return;
-    const eventTimeStr = isSunset ? openMeteoData.daily.sunset[0] : openMeteoData.daily.sunrise[0];
-    const hourIdx = parseInt(eventTimeStr.slice(11, 13), 10);
-    const low = openMeteoData.hourly.cloud_cover_low[hourIdx] || 0;
-    const mid = openMeteoData.hourly.cloud_cover_mid[hourIdx] || 0;
-    const high = openMeteoData.hourly.cloud_cover_high[hourIdx] || 0;
-    const score = computeScore(low, mid, high);
-    currentAzimuth = isSunset ? 255 : 105;
-
-    document.getElementById('hero-score').innerText = score + '%';
-    document.getElementById('hero-badge').innerText = scoreLabel(score);
     document.getElementById('source-tag').innerText = 'Source : Open-Meteo (gratuit)';
-    document.getElementById('hero-event-label').innerText = isSunset ? 'Coucher' : 'Lever';
-    document.getElementById('hero-time').innerText = eventTimeStr.slice(11, 16);
-    document.getElementById('hero-az').innerText = `Azimut ~${currentAzimuth}°`;
+    sunriseAzimuth = 105;
+    sunsetAzimuth = 255;
 
-    document.getElementById('t-sun').innerText = eventTimeStr.slice(11, 16);
-    document.getElementById('t-golden').innerText = isSunset
-      ? `${addMins(eventTimeStr, -45)} - ${eventTimeStr.slice(11, 16)}`
-      : `${eventTimeStr.slice(11, 16)} - ${addMins(eventTimeStr, 45)}`;
-    document.getElementById('t-blue').innerText = isSunset
-      ? `${eventTimeStr.slice(11, 16)} - ${addMins(eventTimeStr, 30)}`
-      : `${addMins(eventTimeStr, -30)} - ${eventTimeStr.slice(11, 16)}`;
-    document.getElementById('t-clouds').innerText = `Bas ${low}% / Moy ${mid}% / Haut ${high}%`;
+    // Lever aujourd'hui
+    const srStr = openMeteoData.daily.sunrise[0];
+    const srH = parseInt(srStr.slice(11, 13), 10);
+    const srLow = openMeteoData.hourly.cloud_cover_low[srH] || 0;
+    const srMid = openMeteoData.hourly.cloud_cover_mid[srH] || 0;
+    const srHigh = openMeteoData.hourly.cloud_cover_high[srH] || 0;
+    const srScore = computeScore(srLow, srMid, srHigh);
+
+    document.getElementById('sr-time').innerText = srStr.slice(11, 16);
+    document.getElementById('sr-day').innerText = "Aujourd'hui";
+    document.getElementById('sr-score').innerText = srScore + '%';
+    document.getElementById('sr-badge').innerText = scoreLabel(srScore);
+    document.getElementById('sr-az').innerText = '~105°';
+    document.getElementById('sr-blue').innerText = `${addMins(srStr, -30)}-${srStr.slice(11, 16)}`;
+    document.getElementById('sr-golden').innerText = `${srStr.slice(11, 16)}-${addMins(srStr, 45)}`;
+    document.getElementById('sr-clouds').innerText = `${Math.round((srLow + srMid + srHigh) / 3)}%`;
+
+    // Coucher aujourd'hui
+    const ssStr = openMeteoData.daily.sunset[0];
+    const ssH = parseInt(ssStr.slice(11, 13), 10);
+    const ssLow = openMeteoData.hourly.cloud_cover_low[ssH] || 0;
+    const ssMid = openMeteoData.hourly.cloud_cover_mid[ssH] || 0;
+    const ssHigh = openMeteoData.hourly.cloud_cover_high[ssH] || 0;
+    const ssScore = computeScore(ssLow, ssMid, ssHigh);
+
+    document.getElementById('ss-time').innerText = ssStr.slice(11, 16);
+    document.getElementById('ss-day').innerText = "Aujourd'hui";
+    document.getElementById('ss-score').innerText = ssScore + '%';
+    document.getElementById('ss-badge').innerText = scoreLabel(ssScore);
+    document.getElementById('ss-az').innerText = '~255°';
+    document.getElementById('ss-golden').innerText = `${addMins(ssStr, -45)}-${ssStr.slice(11, 16)}`;
+    document.getElementById('ss-blue').innerText = `${ssStr.slice(11, 16)}-${addMins(ssStr, 30)}`;
+    document.getElementById('ss-clouds').innerText = `${Math.round((ssLow + ssMid + ssHigh) / 3)}%`;
 
     const daysHtml = openMeteoData.daily.time.map((day, i) => {
-      const ev = isSunset ? openMeteoData.daily.sunset[i] : openMeteoData.daily.sunrise[i];
-      const h = i * 24 + parseInt(ev.slice(11, 13), 10);
-      const s = computeScore(
-        openMeteoData.hourly.cloud_cover_low[h] || 0,
-        openMeteoData.hourly.cloud_cover_mid[h] || 0,
-        openMeteoData.hourly.cloud_cover_high[h] || 0
+      const evSr = openMeteoData.daily.sunrise[i];
+      const hSr = i * 24 + parseInt(evSr.slice(11, 13), 10);
+      const sSr = computeScore(
+        openMeteoData.hourly.cloud_cover_low[hSr] || 0,
+        openMeteoData.hourly.cloud_cover_mid[hSr] || 0,
+        openMeteoData.hourly.cloud_cover_high[hSr] || 0
       );
+
+      const evSs = openMeteoData.daily.sunset[i];
+      const hSs = i * 24 + parseInt(evSs.slice(11, 13), 10);
+      const sSs = computeScore(
+        openMeteoData.hourly.cloud_cover_low[hSs] || 0,
+        openMeteoData.hourly.cloud_cover_mid[hSs] || 0,
+        openMeteoData.hourly.cloud_cover_high[hSs] || 0
+      );
+
       const dName = new Date(day).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
       return `<div class="day-row">
-        <span style="width:75px;text-transform:capitalize;">${dName}</span>
-        <span style="color:var(--muted);font-size:13px;">${ev.slice(11, 16)}</span>
-        <div class="bar-bg"><div class="bar-fill" style="width:${s}%"></div></div>
-        <strong style="width:40px;text-align:right;color:#FEB47B;">${s}%</strong>
+        <span class="day-name">${dName}</span>
+        <div class="day-slot"><span style="color:var(--muted);font-size:12px;">🌅 ${evSr.slice(11, 16)}</span><span class="pill-score pill-sunrise">${sSr}%</span></div>
+        <div class="day-slot"><span style="color:var(--muted);font-size:12px;">🌇 ${evSs.slice(11, 16)}</span><span class="pill-score pill-sunset">${sSs}%</span></div>
       </div>`;
     }).join('');
+
     document.getElementById('days-list').innerHTML = daysHtml;
+    updateMapLabels();
     if (map) updateMapVisuals();
+  }
+
+  function updateMapLabels() {
+    document.getElementById('map-sr-az').innerText = sunriseAzimuth + '°';
+    document.getElementById('map-ss-az').innerText = sunsetAzimuth + '°';
   }
 
   function initMap() {
@@ -373,12 +458,23 @@
   function updateMapVisuals() {
     if (!map) return;
     if (marker) map.removeLayer(marker);
-    if (azLine) map.removeLayer(azLine);
+    if (srLine) map.removeLayer(srLine);
+    if (ssLine) map.removeLayer(ssLine);
+
     marker = L.marker([lat, lon]).addTo(map);
-    const azRad = currentAzimuth * Math.PI / 180;
-    const endLat = lat + 0.08 * Math.cos(azRad);
-    const endLon = lon + 0.12 * Math.sin(azRad);
-    azLine = L.polyline([[lat, lon], [endLat, endLon]], { color: '#FF7E5F', weight: 4, dashArray: '6,6' }).addTo(map);
+
+    const srRad = sunriseAzimuth * Math.PI / 180;
+    srLine = L.polyline(
+      [[lat, lon], [lat + 0.08 * Math.cos(srRad), lon + 0.12 * Math.sin(srRad)]],
+      { color: '#FBBF24', weight: 4, dashArray: '6,6' }
+    ).addTo(map);
+
+    const ssRad = sunsetAzimuth * Math.PI / 180;
+    ssLine = L.polyline(
+      [[lat, lon], [lat + 0.08 * Math.cos(ssRad), lon + 0.12 * Math.sin(ssRad)]],
+      { color: '#FF7E5F', weight: 4, dashArray: '6,6' }
+    ).addTo(map);
+
     map.panTo([lat, lon]);
   }
 
@@ -400,8 +496,12 @@
   }
 
   function syncAndroid() {
+    const apiKey = localStorage.getItem('sunsethue_key') || '';
     if (window.AndroidLueur) {
       window.AndroidLueur.saveSettings(lat, lon, threshold, true);
+      if (window.AndroidLueur.saveApiKey) {
+        window.AndroidLueur.saveApiKey(apiKey);
+      }
     }
   }
 
