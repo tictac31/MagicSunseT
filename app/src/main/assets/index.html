@@ -28,25 +28,21 @@
   .api-banner { background: rgba(255,126,95,0.12); border: 1px solid rgba(255,126,95,0.35); border-radius: 14px; padding: 10px 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #FEB47B; cursor: pointer; }
   .meta-bar { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 12px; padding: 0 2px; }
   .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-  .hero-card { background: linear-gradient(145deg, #1E1B3A, #2D1B2E, #3E2130); border-radius: 18px; padding: 14px; border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; }
+  .hero-card { background: linear-gradient(145deg, #1E1B3A, #2D1B2E, #3E2130); border-radius: 18px; padding: 14px; border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; transition: border-color 0.25s ease; }
   .hero-card.sunrise-card { background: linear-gradient(145deg, #162238, #242442, #3A2A3B); }
-  .hero-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #CBD5E1; margin-bottom: 6px; }
-  .hero-day { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-  .score { font-size: 36px; font-weight: 800; color: #FEB47B; line-height: 1.05; }
-  .sunrise-card .score { color: var(--gold); }
-  .badge { display: inline-block; padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; background: rgba(255,126,95,0.2); color: #FEB47B; margin-top: 6px; width: fit-content; }
-  .sunrise-card .badge { background: rgba(251,191,36,0.18); color: var(--gold); }
+  .hero-header { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #CBD5E1; margin-bottom: 4px; }
+  .hero-day { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+  .ring-wrap { display: flex; justify-content: center; align-items: center; margin: 4px 0 8px; }
+  .badge { display: block; padding: 3px 9px; border-radius: 10px; font-size: 11px; font-weight: 600; background: rgba(255,255,255,0.1); color: #F8FAFC; margin: 0 auto; width: fit-content; }
+  .om-sub { font-size: 11px; color: var(--muted); margin-top: 7px; display: flex; justify-content: center; align-items: center; gap: 4px; }
   .hero-details { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 11px; color: #CBD5E1; display: flex; flex-direction: column; gap: 5px; }
   .detail-line { display: flex; justify-content: space-between; }
   .card { background: var(--card); border-radius: 16px; padding: 16px; border: 1px solid var(--border); margin-bottom: 14px; }
   .card h3 { font-size: 13px; color: var(--muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
-  .day-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .day-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
   .day-row:last-child { border-bottom: none; }
-  .day-name { width: 68px; text-transform: capitalize; font-weight: 600; }
+  .day-name { width: 66px; text-transform: capitalize; font-weight: 600; }
   .day-slot { display: flex; align-items: center; gap: 6px; }
-  .pill-score { font-weight: 700; padding: 2px 7px; border-radius: 8px; font-size: 12px; }
-  .pill-sunrise { background: rgba(251,191,36,0.15); color: var(--gold); }
-  .pill-sunset { background: rgba(255,126,95,0.18); color: #FEB47B; }
   .map-legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
   #map { width: 100%; height: 66vh; border-radius: 16px; border: 1px solid var(--border); }
   .slider-wrap { margin: 14px 0; }
@@ -83,15 +79,23 @@
     <!-- PROCHAINS LEVER & COUCHER COTE A COTE -->
     <div class="dual-grid">
       <!-- CARTE LEVER -->
-      <div class="hero-card sunrise-card">
+      <div id="sr-card" class="hero-card sunrise-card">
         <div>
           <div class="hero-header">
             <span>🌅 Lever</span>
             <strong id="sr-time" style="font-size:15px;color:#F8FAFC;">--:--</strong>
           </div>
           <div id="sr-day" class="hero-day">--</div>
-          <div id="sr-score" class="score">--%</div>
+          <div id="sr-ring-wrap" class="ring-wrap">
+            <div style="position:relative;width:88px;height:88px;display:inline-flex;align-items:center;justify-content:center;">
+              <svg width="88" height="88" viewBox="0 0 88 88">
+                <circle cx="44" cy="44" r="40.5" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="7" />
+              </svg>
+              <span style="position:absolute;font-size:20px;font-weight:800;color:var(--muted);">--%</span>
+            </div>
+          </div>
           <div id="sr-badge" class="badge">--</div>
+          <div id="sr-om-compare" class="om-sub" style="display:none;"></div>
         </div>
         <div class="hero-details">
           <div class="detail-line"><span style="color:var(--blue)">🌌 Bleue</span><strong id="sr-blue">--:--</strong></div>
@@ -102,15 +106,23 @@
       </div>
 
       <!-- CARTE COUCHER -->
-      <div class="hero-card">
+      <div id="ss-card" class="hero-card">
         <div>
           <div class="hero-header">
             <span>🌇 Coucher</span>
             <strong id="ss-time" style="font-size:15px;color:#F8FAFC;">--:--</strong>
           </div>
           <div id="ss-day" class="hero-day">--</div>
-          <div id="ss-score" class="score">--%</div>
+          <div id="ss-ring-wrap" class="ring-wrap">
+            <div style="position:relative;width:88px;height:88px;display:inline-flex;align-items:center;justify-content:center;">
+              <svg width="88" height="88" viewBox="0 0 88 88">
+                <circle cx="44" cy="44" r="40.5" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="7" />
+              </svg>
+              <span style="position:absolute;font-size:20px;font-weight:800;color:var(--muted);">--%</span>
+            </div>
+          </div>
           <div id="ss-badge" class="badge">--</div>
+          <div id="ss-om-compare" class="om-sub" style="display:none;"></div>
         </div>
         <div class="hero-details">
           <div class="detail-line"><span style="color:var(--gold)">✨ Dorée</span><strong id="ss-golden">--:--</strong></div>
@@ -237,11 +249,84 @@
     return Math.max(5, Math.min(98, Math.round(35 + canvas - penalty)));
   }
 
-  function scoreLabel(s) {
-    if (s >= 80) return 'Exceptionnel 🔥';
-    if (s >= 65) return 'Très beau ✨';
-    if (s >= 45) return 'Correct 🌤️';
-    return 'Faible ☁️';
+  // Echelle couleur : Rouge (Excellent) -> Orange (Bien) -> Jaune (Moyen) -> Bleu (Médiocre) -> Vert (Pauvre)
+  function getScoreTheme(s) {
+    if (s >= 80) {
+      return {
+        label: 'Excellent 🔥',
+        color: '#FF4D4D',
+        bg: 'rgba(255, 77, 77, 0.22)',
+        pillText: '#FF7A7A',
+        border: 'rgba(255, 77, 77, 0.45)'
+      };
+    }
+    if (s >= 65) {
+      return {
+        label: 'Bien ✨',
+        color: '#FF9233',
+        bg: 'rgba(255, 146, 51, 0.22)',
+        pillText: '#FFB066',
+        border: 'rgba(255, 146, 51, 0.40)'
+      };
+    }
+    if (s >= 45) {
+      return {
+        label: 'Moyen 🌤️',
+        color: '#FACC15',
+        bg: 'rgba(250, 204, 21, 0.20)',
+        pillText: '#FDE047',
+        border: 'rgba(250, 204, 21, 0.35)'
+      };
+    }
+    if (s >= 25) {
+      return {
+        label: 'Médiocre 🌥️',
+        color: '#38BDF8',
+        bg: 'rgba(56, 189, 248, 0.20)',
+        pillText: '#7DD3FC',
+        border: 'rgba(56, 189, 248, 0.35)'
+      };
+    }
+    return {
+      label: 'Pauvre ☁️',
+      color: '#22C55E',
+      bg: 'rgba(34, 197, 94, 0.20)',
+      pillText: '#86EFAC',
+      border: 'rgba(34, 197, 94, 0.35)'
+    };
+  }
+
+  function buildRingHtml(score, size, strokeWidth, fontSize) {
+    const theme = getScoreTheme(score);
+    const radius = (size - strokeWidth) / 2;
+    const circumference = 2 * Math.PI * radius;
+    const clamped = Math.max(0, Math.min(100, score));
+    const offset = circumference * (1 - clamped / 100);
+    const half = size / 2;
+    return `
+      <div style="position:relative;width:${size}px;height:${size}px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="transform:rotate(-90deg);">
+          <circle cx="${half}" cy="${half}" r="${radius}" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="${strokeWidth}" />
+          <circle cx="${half}" cy="${half}" r="${radius}" fill="none" stroke="${theme.color}" stroke-width="${strokeWidth}" stroke-linecap="round"
+            stroke-dasharray="${circumference.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"
+            style="filter:drop-shadow(0 0 4px ${theme.bg});" />
+        </svg>
+        <span style="position:absolute;font-size:${fontSize}px;font-weight:800;color:${theme.color};letter-spacing:-0.3px;">${clamped}%</span>
+      </div>
+    `;
+  }
+
+  function applyCardTheme(prefix, score) {
+    const theme = getScoreTheme(score);
+    const cardEl = document.getElementById(prefix + '-card');
+    const ringWrap = document.getElementById(prefix + '-ring-wrap');
+    const badgeEl = document.getElementById(prefix + '-badge');
+
+    ringWrap.innerHTML = buildRingHtml(score, 88, 7, 22);
+    badgeEl.innerText = theme.label;
+    badgeEl.style.background = theme.bg;
+    badgeEl.style.color = theme.pillText;
+    if (cardEl) cardEl.style.borderColor = theme.border;
   }
 
   function formatTime(isoStr) {
@@ -268,6 +353,28 @@
     const d = new Date(isoStr);
     d.setMinutes(d.getMinutes() + mins);
     return d.toTimeString().slice(0, 5);
+  }
+
+  function getOpenMeteoScoreForEvent(type, isoTime) {
+    if (!openMeteoData || !openMeteoData.daily || !openMeteoData.hourly) return null;
+    let dayIdx = 0;
+    if (isoTime) {
+      const dObj = new Date(isoTime);
+      if (!isNaN(dObj)) {
+        const dateKey = dObj.toLocaleDateString('fr-CA');
+        const foundIdx = openMeteoData.daily.time.indexOf(dateKey);
+        if (foundIdx !== -1) dayIdx = foundIdx;
+      }
+    }
+    const evArr = type === 'sunrise' ? openMeteoData.daily.sunrise : openMeteoData.daily.sunset;
+    const evStr = evArr && evArr[dayIdx];
+    if (!evStr) return null;
+    const hour = parseInt(evStr.slice(11, 13), 10);
+    const idx = dayIdx * 24 + hour;
+    const low = openMeteoData.hourly.cloud_cover_low[idx] || 0;
+    const mid = openMeteoData.hourly.cloud_cover_mid[idx] || 0;
+    const high = openMeteoData.hourly.cloud_cover_high[idx] || 0;
+    return computeScore(low, mid, high);
   }
 
   async function fetchForecast() {
@@ -330,8 +437,7 @@
     const az = Math.round(item.direction || defaultAz);
     document.getElementById(prefix + '-time').innerText = formatTime(item.time);
     document.getElementById(prefix + '-day').innerText = formatDayTag(item.time);
-    document.getElementById(prefix + '-score').innerText = score + '%';
-    document.getElementById(prefix + '-badge').innerText = item.quality_text || scoreLabel(score);
+    applyCardTheme(prefix, score);
     document.getElementById(prefix + '-az').innerText = az + '°';
     document.getElementById(prefix + '-golden').innerText = item.magics && item.magics.golden_hour
       ? `${formatTime(item.magics.golden_hour[0])}-${formatTime(item.magics.golden_hour[1])}`
@@ -353,9 +459,32 @@
       const sunsets = sunsethueData.filter(item => item.type === 'sunset');
 
       if (sunrises.length > 0 || sunsets.length > 0) {
-        document.getElementById('source-tag').innerText = 'Source : Sunsethue ✨';
+        document.getElementById('source-tag').innerText = openMeteoData
+          ? 'Sources : Sunsethue + Open-Meteo'
+          : 'Source : Sunsethue ✨';
+
         if (sunrises[0]) sunriseAzimuth = fillSunsethueCard('sr', sunrises[0], 105);
         if (sunsets[0]) sunsetAzimuth = fillSunsethueCard('ss', sunsets[0], 255);
+
+        const srOm = getOpenMeteoScoreForEvent('sunrise', sunrises[0] ? sunrises[0].time : null);
+        const srOmEl = document.getElementById('sr-om-compare');
+        if (srOm !== null) {
+          const omTheme = getScoreTheme(srOm);
+          srOmEl.innerHTML = `Open-Meteo : <strong style="color:${omTheme.color}">${srOm}%</strong>`;
+          srOmEl.style.display = 'flex';
+        } else {
+          srOmEl.style.display = 'none';
+        }
+
+        const ssOm = getOpenMeteoScoreForEvent('sunset', sunsets[0] ? sunsets[0].time : null);
+        const ssOmEl = document.getElementById('ss-om-compare');
+        if (ssOm !== null) {
+          const omTheme = getScoreTheme(ssOm);
+          ssOmEl.innerHTML = `Open-Meteo : <strong style="color:${omTheme.color}">${ssOm}%</strong>`;
+          ssOmEl.style.display = 'flex';
+        } else {
+          ssOmEl.style.display = 'none';
+        }
 
         const byDate = {};
         sunsethueData.forEach(item => {
@@ -368,12 +497,16 @@
         const daysHtml = Object.keys(byDate).sort().map(key => {
           const entry = byDate[key];
           const dName = entry.dateObj.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
-          const srHtml = entry.sunrise
-            ? `<div class="day-slot"><span style="color:var(--muted);font-size:12px;">🌅 ${formatTime(entry.sunrise.time)}</span><span class="pill-score pill-sunrise">${Math.round((entry.sunrise.quality || 0) * 100)}%</span></div>`
-            : `<div class="day-slot"><span style="color:var(--muted);font-size:12px;">🌅 --:--</span></div>`;
-          const ssHtml = entry.sunset
-            ? `<div class="day-slot"><span style="color:var(--muted);font-size:12px;">🌇 ${formatTime(entry.sunset.time)}</span><span class="pill-score pill-sunset">${Math.round((entry.sunset.quality || 0) * 100)}%</span></div>`
-            : `<div class="day-slot"><span style="color:var(--muted);font-size:12px;">🌇 --:--</span></div>`;
+          let srHtml = `<div class="day-slot"><span style="color:var(--muted);font-size:12px;">🌅 --:--</span></div>`;
+          if (entry.sunrise) {
+            const sc = Math.round((entry.sunrise.quality || 0) * 100);
+            srHtml = `<div class="day-slot"><span style="color:var(--muted);font-size:12px;">🌅 ${formatTime(entry.sunrise.time)}</span>${buildRingHtml(sc, 32, 3.2, 9.5)}</div>`;
+          }
+          let ssHtml = `<div class="day-slot"><span style="color:var(--muted);font-size:12px;">🌇 --:--</span></div>`;
+          if (entry.sunset) {
+            const sc = Math.round((entry.sunset.quality || 0) * 100);
+            ssHtml = `<div class="day-slot"><span style="color:var(--muted);font-size:12px;">🌇 ${formatTime(entry.sunset.time)}</span>${buildRingHtml(sc, 32, 3.2, 9.5)}</div>`;
+          }
           return `<div class="day-row">
             <span class="day-name">${dName}</span>
             ${srHtml}
@@ -390,6 +523,8 @@
 
     if (!openMeteoData) return;
     document.getElementById('source-tag').innerText = 'Source : Open-Meteo (gratuit)';
+    document.getElementById('sr-om-compare').style.display = 'none';
+    document.getElementById('ss-om-compare').style.display = 'none';
     sunriseAzimuth = 105;
     sunsetAzimuth = 255;
 
@@ -402,8 +537,7 @@
 
     document.getElementById('sr-time').innerText = srStr.slice(11, 16);
     document.getElementById('sr-day').innerText = "Aujourd'hui";
-    document.getElementById('sr-score').innerText = srScore + '%';
-    document.getElementById('sr-badge').innerText = scoreLabel(srScore);
+    applyCardTheme('sr', srScore);
     document.getElementById('sr-az').innerText = '~105°';
     document.getElementById('sr-blue').innerText = `${addMins(srStr, -30)}-${srStr.slice(11, 16)}`;
     document.getElementById('sr-golden').innerText = `${srStr.slice(11, 16)}-${addMins(srStr, 45)}`;
@@ -418,8 +552,7 @@
 
     document.getElementById('ss-time').innerText = ssStr.slice(11, 16);
     document.getElementById('ss-day').innerText = "Aujourd'hui";
-    document.getElementById('ss-score').innerText = ssScore + '%';
-    document.getElementById('ss-badge').innerText = scoreLabel(ssScore);
+    applyCardTheme('ss', ssScore);
     document.getElementById('ss-az').innerText = '~255°';
     document.getElementById('ss-golden').innerText = `${addMins(ssStr, -45)}-${ssStr.slice(11, 16)}`;
     document.getElementById('ss-blue').innerText = `${ssStr.slice(11, 16)}-${addMins(ssStr, 30)}`;
@@ -445,8 +578,8 @@
       const dName = new Date(day).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
       return `<div class="day-row">
         <span class="day-name">${dName}</span>
-        <div class="day-slot"><span style="color:var(--muted);font-size:12px;">🌅 ${evSr.slice(11, 16)}</span><span class="pill-score pill-sunrise">${sSr}%</span></div>
-        <div class="day-slot"><span style="color:var(--muted);font-size:12px;">🌇 ${evSs.slice(11, 16)}</span><span class="pill-score pill-sunset">${sSs}%</span></div>
+        <div class="day-slot"><span style="color:var(--muted);font-size:12px;">🌅 ${evSr.slice(11, 16)}</span>${buildRingHtml(sSr, 32, 3.2, 9.5)}</div>
+        <div class="day-slot"><span style="color:var(--muted);font-size:12px;">🌇 ${evSs.slice(11, 16)}</span>${buildRingHtml(sSs, 32, 3.2, 9.5)}</div>
       </div>`;
     }).join('');
 
